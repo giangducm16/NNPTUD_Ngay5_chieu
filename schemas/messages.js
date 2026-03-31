@@ -1,29 +1,25 @@
 let mongoose = require('mongoose');
-
-let messageSchema = new mongoose.Schema({
-    from: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'user',
-        required: true
+let messageContentSchema = mongoose.Schema({
+    type: {
+        type: String,
+        enum: ["text", "file"]
     },
-    to: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'user',
-        required: true
+    text: String
+}, {
+    _id: false
+})
+let messageSchema = mongoose.Schema({
+    from: {
+        type: mongoose.Types.ObjectId,
+        ref: 'user'
+    }, to: {
+        type: mongoose.Types.ObjectId,
+        ref: 'user'
     },
     messageContent: {
-        type: {
-            type: String, // 'file' or 'text'
-            enum: ['file', 'text'],
-            required: true
-        },
-        text: {
-            type: String,
-            required: true
-        }
+        type: messageContentSchema
     }
 }, {
     timestamps: true
-});
-
-module.exports = mongoose.model('message', messageSchema);
+})
+module.exports = new mongoose.model('message', messageSchema)

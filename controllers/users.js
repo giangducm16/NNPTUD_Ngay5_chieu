@@ -2,6 +2,11 @@ let userModel = require("../schemas/users");
 let bcrypt = require('bcrypt')
 let jwt = require('jsonwebtoken')
 let fs = require('fs')
+let path = require('path')
+
+// Load RSA private key for RS256 token signing
+let privateKey = fs.readFileSync(path.join(__dirname, '../private.key'), 'utf8')
+
 
 module.exports = {
     CreateAnUser: async function (username, password, email, role, session, fullName, avatarUrl, status, loginCount) {
@@ -76,8 +81,9 @@ module.exports = {
                     await user.save();
                     let token = jwt.sign({
                         id: user.id
-                    }, 'secret', {
-                        expiresIn: '1d'
+                    }, privateKey, {
+                        expiresIn: '1d',
+                        algorithm: 'RS256'
                     })
                     return token;
                 } else {

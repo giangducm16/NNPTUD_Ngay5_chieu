@@ -1,6 +1,15 @@
 let userController = require('../controllers/users')
 let jwt = require('jsonwebtoken')
+let fs = require('fs')
+let path = require('path')
+
+// Load RSA keys for RS256 algorithm
+let privateKey = fs.readFileSync(path.join(__dirname, '../private.key'), 'utf8')
+let publicKey = fs.readFileSync(path.join(__dirname, '../public.key'), 'utf8')
+
 module.exports = {
+    privateKey,
+    publicKey,
     CheckLogin: async function (req, res, next) {
         try {
             let token;
@@ -14,7 +23,8 @@ module.exports = {
                 }
                 token = token.split(' ')[1]
             }
-            let result = jwt.verify(token, 'secret');
+            // Verify using RS256 public key
+            let result = jwt.verify(token, publicKey, { algorithms: ['RS256'] });
             if (result.exp * 1000 < Date.now()) {
                 res.status(403).send({ message: "ban chua dang nhap" })
                 return;

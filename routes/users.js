@@ -69,4 +69,36 @@ router.delete("/:id", async function (req, res, next) {
   }
 });
 
+router.post("/enable", async function (req, res, next) {
+  try {
+    let { email, username } = req.body;
+    if (!email || !username) {
+      return res.status(400).send({ message: "Email and username are required" });
+    }
+    let updatedUser = await userController.EnableUser(email, username);
+    if (!updatedUser) {
+      return res.status(404).send({ message: "User not found or information is incorrect" });
+    }
+    res.send(updatedUser);
+  } catch (err) {
+    res.status(400).send({ message: err.message });
+  }
+});
+
+router.post("/disable", async function (req, res, next) {
+  try {
+    let { email, username } = req.body;
+    if (!email || !username) {
+      return res.status(400).send({ message: "Email and username are required" });
+    }
+    let updatedUser = await userController.DisableUser(email, username);
+    if (!updatedUser) {
+      return res.status(404).send({ message: "User not found or information is incorrect" });
+    }
+    res.send(updatedUser);
+  } catch (err) {
+    res.status(400).send({ message: err.message });
+  }
+});
+
 module.exports = router;

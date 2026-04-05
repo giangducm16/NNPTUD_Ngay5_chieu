@@ -103,5 +103,38 @@ module.exports = {
         } else {
             return false;
         }
+    },
+    EnableUser: async function (email, username) {
+        try {
+            let updatedUser = await userModel.findOneAndUpdate(
+                { email: email, username: username, isDeleted: false },
+                { status: true },
+                { new: true }
+            );
+            return updatedUser;
+        } catch (error) {
+            return false;
+        }
+    },
+    DisableUser: async function (email, username) {
+        try {
+            let updatedUser = await userModel.findOneAndUpdate(
+                { email: email, username: username, isDeleted: false },
+                { status: false },
+                { new: true }
+            );
+            return updatedUser;
+        } catch (error) {
+            return false;
+        }
+    },
+    GetUsersByRoleId: async function (roleId) {
+        try {
+            return await userModel
+                .find({ role: roleId, isDeleted: false })
+                .populate('role');
+        } catch (error) {
+            return false;
+        }
     }
 }

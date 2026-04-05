@@ -2,7 +2,7 @@ var express = require("express");
 var router = express.Router();
 
 let roleModel = require("../schemas/roles");
-
+let userController = require("../controllers/users");
 
 router.get("/", async function (req, res, next) {
     let roles = await roleModel.find({ isDeleted: false });
@@ -63,6 +63,19 @@ router.delete("/:id", async function (req, res, next) {
             return res.status(404).send({ message: "id not found" });
         }
         res.send(updatedItem);
+    } catch (err) {
+        res.status(400).send({ message: err.message });
+    }
+});
+
+router.get("/:id/users", async function (req, res, next) {
+    try {
+        let roleId = req.params.id;
+        let users = await userController.GetUsersByRoleId(roleId);
+        if (users === false) {
+            return res.status(404).send({ message: "Role not found or error occurred" });
+        }
+        res.send(users);
     } catch (err) {
         res.status(400).send({ message: err.message });
     }
